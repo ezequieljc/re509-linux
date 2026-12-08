@@ -142,7 +142,7 @@ O modo servidor vem com um painel web em `http://IP_DO_APARELHO:8080`:
 terminal no navegador, Wi-Fi (ver, procurar, adicionar e remover redes) e
 informações do sistema. Defina a senha uma vez pelo SSH com `painel-senha`.
 
-![Painel web](docs/prints/2-terminal.png)
+![Painel web com o Debian e o neofetch](docs/prints/3-debian.png)
 
 Mais prints e como funciona: [docs/painel-web.md](docs/painel-web.md).
 
