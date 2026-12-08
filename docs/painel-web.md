@@ -5,15 +5,19 @@ Wi-Fi e informações do sistema. Fica em `http://IP_DO_APARELHO:8080`.
 
 ![Terminal](prints/2-terminal.png)
 
+![Debian no painel, com neofetch](prints/3-debian.png)
+
 | | |
 |---|---|
-| ![Login](prints/1-login.png) | ![Wi-Fi](prints/3-wifi.png) |
-| ![Sistema](prints/4-sistema.png) | |
+| ![Login](prints/1-login.png) | ![Wi-Fi](prints/4-wifi.png) |
+| ![Sistema](prints/5-sistema.png) | |
 
 ## O que tem
 
 - **Terminal**: um shell de verdade (root) no navegador, com cores, `vi`,
-  `top` etc. Recarregar a página não perde a sessão.
+  `top` etc. Recarregar a página não perde a sessão. Se o
+  [Debian](debian.md) estiver instalado, aparece um botão pra trocar entre o
+  shell do aparelho (BusyBox) e o bash do Debian.
 - **Wi-Fi**: rede atual, IP e sinal; redes salvas (com botão de remover);
   procurar redes por perto; adicionar rede nova. É o mesmo comando `wifi` do
   SSH por baixo.

@@ -48,6 +48,12 @@ static const char *dir_web = "/data/servidor/web";
 static const char *dir_conf = "/data/servidor";
 static const char *prog_wifi = "/data/servidor/wifi";
 static int porta = 8080;
+static const char *raiz_debian = "/data/debian";   /* Debian 12 opcional (docs/debian.md) */
+
+static int tem_debian(void) {
+    char c[512]; snprintf(c, sizeof c, "%s/bin/bash", raiz_debian);
+    return access(c, X_OK) == 0;
+}
 
 /* ------------------------------------------------------------ utilidades */
 
@@ -230,7 +236,7 @@ static void term_fechar(term_t *t) {
     t->ativo = 0;
 }
 
-static term_t *term_novo(int cols, int linhas) {
+static term_t *term_novo(int cols, int linhas, int debian) {
     term_t *t = NULL;
     for (int i = 0; i < MAX_TERMS; i++) if (!terms[i].ativo) { t = &terms[i]; break; }
     if (!t) {   /* reaproveita o mais antigo sem uso */
@@ -249,6 +255,10 @@ static term_t *term_novo(int cols, int linhas) {
         setenv("PATH", "/data/servidor:/data/servidor/bin:/usr/bin:/bin:/usr/sbin:/sbin", 1);
         setenv("PS1", "root@re509:$PWD# ", 1);   /* o ash do aparelho nao entende \u \w */
         chdir("/root");
+        if (debian) {   /* o script monta /proc etc. e entra no chroot com bash -l */
+            char s[512]; snprintf(s, sizeof s, "%s/debian", dir_conf);
+            execl("/bin/sh", "sh", s, (char *)NULL);
+        }
         execl("/bin/sh", "-sh", (char *)NULL);
         _exit(127);
     }
@@ -445,6 +455,7 @@ static void api(cliente_t *c, pedido_t *p) {
     if (!sessao_valida(cookie_sessao(p->cookie, tok, sizeof tok))) { responder_txt(c, 401, "entre de novo"); return; }
 
     if (!strcmp(rota, "/sessao")) { responder_txt(c, 200, "ok"); return; }
+    if (!strcmp(rota, "/recursos")) { responder_txt(c, 200, tem_debian() ? "debian=1\n" : "debian=0\n"); return; }
     if (!strcmp(rota, "/sair") && post) {
         sessao_apagar(tok);
         responder(c, 200, "text/plain", "Set-Cookie: sessao=; Path=/; Max-Age=0\r\n", "ok", 2);
@@ -458,7 +469,9 @@ static void api(cliente_t *c, pedido_t *p) {
         if (!strcmp(acao, "novo") && post) {
             int cols = param(p->query, "cols", v, sizeof v) ? atoi(v) : 80;
             int lin = param(p->query, "linhas", v, sizeof v) ? atoi(v) : 24;
-            term_t *t = term_novo(cols, lin);
+            int deb = param(p->query, "tipo", v, sizeof v) && !strcmp(v, "debian");
+            if (deb && !tem_debian()) { responder_txt(c, 404, "Debian nao instalado"); return; }
+            term_t *t = term_novo(cols, lin, deb);
             if (!t) { responder_txt(c, 500, "nao consegui abrir o terminal"); return; }
             char r[32]; snprintf(r, sizeof r, "%u", t->id);
             responder_txt(c, 200, r);
@@ -616,8 +629,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "-w") && i + 1 < argc) dir_web = argv[++i];
         else if (!strcmp(argv[i], "-c") && i + 1 < argc) dir_conf = argv[++i];
         else if (!strcmp(argv[i], "-x") && i + 1 < argc) prog_wifi = argv[++i];
+        else if (!strcmp(argv[i], "-d") && i + 1 < argc) raiz_debian = argv[++i];
         else if (!strcmp(argv[i], "--definir-senha")) so_senha = 1;
-        else { fprintf(stderr, "uso: painel [-p porta] [-w web] [-c conf] [-x wifi] | --definir-senha\n"); return 2; }
+        else { fprintf(stderr, "uso: painel [-p porta] [-w web] [-c conf] [-x wifi] [-d raiz_debian] | --definir-senha\n"); return 2; }
     }
     if (so_senha) return definir_senha_cli();
 

@@ -78,6 +78,26 @@ for (const b of document.querySelectorAll('nav button')) b.addEventListener('cli
 
 const terminal = (() => {
   let term = null, ajuste = null, id = null, pos = 0, rodando = false, fila = [], enviando = false;
+  let tipo = sessionStorage.getItem('tipo') || 'aparelho', geracao = 0;
+  const dicas = { aparelho: 'BusyBox do aparelho (root)', debian: 'Debian 12 · apt, python3, pip' };
+
+  function marcarTipo() {
+    for (const b of document.querySelectorAll('.seletor button')) b.classList.toggle('ativo', b.dataset.tipo === tipo);
+    $('#term-dica').textContent = dicas[tipo];
+  }
+
+  // fecha o terminal atual e abre outro (do tipo escolhido) na mesma tela
+  function reabrir(novoTipo) {
+    tipo = novoTipo || tipo;
+    sessionStorage.setItem('tipo', tipo);
+    marcarTipo();
+    const velho = id;
+    id = null; pos = 0; fila = []; geracao++;
+    sessionStorage.removeItem('term');
+    term.reset();
+    if (velho) api(`/term/fechar?id=${velho}`, { metodo: 'POST' }).catch(() => {});
+    term.focus();
+  }
   const dec = new TextEncoder();
 
   function criar() {
@@ -91,6 +111,15 @@ const terminal = (() => {
     term.open($('#terminal'));
     term.onData((d) => { fila.push(d); enviar(); });
     new ResizeObserver(() => redimensionar()).observe($('#terminal'));
+    for (const b of document.querySelectorAll('.seletor button'))
+      b.addEventListener('click', () => { if (b.dataset.tipo !== tipo) reabrir(b.dataset.tipo); });
+    $('#term-novo').addEventListener('click', () => reabrir());
+    api('/recursos').then((r) => r.text()).then((t) => {
+      const deb = kv(t).debian === '1';
+      $('.seletor button[data-tipo=debian]').hidden = !deb;
+      if (!deb && tipo === 'debian') reabrir('aparelho');
+    }).catch(() => {});
+    marcarTipo();
   }
 
   let timerTam = null;
@@ -116,20 +145,30 @@ const terminal = (() => {
   }
 
   async function novo() {
-    const r = await api(`/term/novo?cols=${term.cols}&linhas=${term.rows}`, { metodo: 'POST' });
+    const g = geracao;
+    const r = await api(`/term/novo?cols=${term.cols}&linhas=${term.rows}&tipo=${tipo}`, { metodo: 'POST' });
     if (!r.ok) throw new Error(await r.text());
-    id = await r.text(); pos = 0;
+    const novoId = await r.text();
+    if (g !== geracao) {   // trocaram de terminal enquanto este abria: descarta
+      api(`/term/fechar?id=${novoId}`, { metodo: 'POST' }).catch(() => {});
+      return;
+    }
+    id = novoId; pos = 0;
     sessionStorage.setItem('term', id);
   }
 
   async function ler() {
     while (rodando) {
       try {
+        const g = geracao;
         if (!id) await novo();
+        if (g !== geracao) continue;          // trocaram de terminal enquanto abria
         const r = await api(`/term/ler?id=${id}&pos=${pos}`);
+        if (g !== geracao) continue;          // resposta de um terminal que ja foi fechado
         if (r.status === 404) { id = null; term.write('\r\n\x1b[33m[terminal fechado, abrindo outro]\x1b[0m\r\n'); continue; }
         if (!r.ok) throw new Error(r.status);
         const dados = new Uint8Array(await r.arrayBuffer());
+        if (g !== geracao) continue;
         pos = Number(r.headers.get('X-Pos') || pos);
         if (dados.length) term.write(dados);
         if (r.headers.get('X-Fim') === '1') {
@@ -273,6 +312,7 @@ async function atualizarSistema() {
   const cab = secoes.cab.join('\n'), rein = (secoes.reinicios || []).join('\n'), log = (secoes.log || []).join('\n');
   const i = kv(cab);
   dl($('#sis-info'), [['Ligado há', duracao(i.uptime)], ['Carga', i.carga], ['Modo', i.modo], ['Kernel', i.kernel],
+    ['Debian', i.debian ? 'Debian ' + i.debian + ' em /data/debian' : 'não instalado'],
     ...(i.temp ? [['Temperatura', (Number(i.temp) / 1000).toFixed(0) + ' °C']] : [])]);
   const mb = (k) => Math.round(Number(k) / 1024);
   const box = $('#sis-barras'); box.replaceChildren();

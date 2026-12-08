@@ -45,7 +45,11 @@ tudo sozinho:
 
    Se cair no meio, rode de novo: ele continua de onde parou.
 
-O comando `debian` já vem com o modo servidor (`/usr/bin/debian`).
+O comando `debian` já vem com o modo servidor (`/usr/bin/debian`), e o
+[painel web](painel-web.md) ganha um botão **Debian** no terminal quando ele
+está instalado.
+
+![Debian no painel](prints/3-debian.png)
 
 Vem com: Python 3.11, pip, venv, curl, nano, less, procps, ping, iproute2.
 

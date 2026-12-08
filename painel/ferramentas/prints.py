@@ -149,21 +149,35 @@ try:
     p.esperar("document.querySelector('.xterm-rows').textContent.includes('Mem')")
     p.print('2-terminal.png')
 
+    def digitar(linha):
+        p.cmd('Input.insertText', text=linha)
+        p.cmd('Input.dispatchKeyEvent', type='keyDown', key='Enter', code='Enter', windowsVirtualKeyCode=13, text='\r')
+        p.cmd('Input.dispatchKeyEvent', type='keyUp', key='Enter', code='Enter', windowsVirtualKeyCode=13)
+
+    # Debian (so se o aparelho tiver): troca o shell e roda o neofetch
+    p.esperar("!document.querySelector('.seletor button[data-tipo=debian]').hidden", 10)
+    p.js("document.querySelector('.seletor button[data-tipo=debian]').click()")
+    p.esperar("document.querySelector('.xterm-rows').textContent.includes('@re509')", 40)
+    p.js("document.querySelector('.xterm-helper-textarea').focus()")
+    digitar('clear; neofetch; python3 --version')
+    p.esperar("document.querySelector('.xterm-rows').textContent.includes('Python 3')", 120)
+    p.print('3-debian.png')
+
     p.js("document.querySelector('nav button[data-aba=wifi]').click()")
     p.esperar("document.querySelectorAll('#wifi-salvas li').length > 0")
     p.js("document.querySelector('#wifi-procurar').click()")
     p.esperar("document.querySelectorAll('#wifi-perto li .nome').length > 0", 20)
     p.js("document.querySelector('#wifi-perto li button').click()")
-    p.print('3-wifi.png')
+    p.print('4-wifi.png')
 
     p.js("document.querySelector('nav button[data-aba=sistema]').click()")
     p.esperar("document.querySelectorAll('#sis-info dt').length > 0")
-    p.print('4-sistema.png')
+    p.print('5-sistema.png')
 
     p.js("document.querySelector('nav button[data-aba=terminal]').click()")
-    p.esperar("document.querySelector('.xterm-rows').textContent.includes('Mem')")
+    p.esperar("document.querySelector('.xterm-rows').textContent.includes('Python 3')")
     p.js("location.reload()")
-    p.esperar("!document.querySelector('#tela-painel').hidden && document.querySelector('.xterm-rows') && document.querySelector('.xterm-rows').textContent.includes('Mem')")
+    p.esperar("!document.querySelector('#tela-painel').hidden && document.querySelector('.xterm-rows') && document.querySelector('.xterm-rows').textContent.includes('Python 3')", 30)
     print('recarregar a pagina manteve a sessao do terminal: OK')
 
     erros = [e for e in p.erros if 'favicon' not in e and '401' not in e]

@@ -33,6 +33,14 @@
 
   <main>
     <div id="aba-terminal" class="aba">
+      <div class="barra-term">
+        <div class="seletor" role="tablist">
+          <button data-tipo="aparelho" class="ativo" title="Shell do aparelho (BusyBox)">Aparelho</button>
+          <button data-tipo="debian" hidden title="Debian 12 em /data/debian">Debian</button>
+        </div>
+        <span id="term-dica" class="dica"></span>
+        <button id="term-novo" class="mini discreto">Novo terminal</button>
+      </div>
       <div id="terminal"></div>
     </div>
 

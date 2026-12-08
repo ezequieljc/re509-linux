@@ -29,8 +29,14 @@ nav button { background: transparent; color: var(--fraco); }
 nav button.ativa { color: var(--texto); background: var(--cartao); box-shadow: inset 0 -2px var(--verm); }
 main { flex: 1; min-height: 0; }
 .aba { height: 100%; overflow: auto; padding: 1em; }
-#aba-terminal { padding: .5em; }
-#terminal { height: 100%; background: #000; border-radius: 6px; padding: 4px; }
+#aba-terminal { padding: .5em; display: flex; flex-direction: column; gap: .5em; }
+#aba-terminal[hidden] { display: none !important; }
+#terminal { flex: 1; min-height: 0; background: #000; border-radius: 6px; padding: 4px; }
+.barra-term { display: flex; align-items: center; gap: .8em; }
+.barra-term .dica { margin: 0; flex: 1; }
+.seletor { display: inline-flex; background: var(--cartao); border: 1px solid var(--borda); border-radius: 8px; padding: 2px; }
+.seletor button { background: transparent; color: var(--fraco); padding: .3em .9em; font-size: .9em; }
+.seletor button.ativo { background: var(--verm); color: #fff; }
 
 .grade { display: grid; gap: 1em; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 1em 1.2em; }
