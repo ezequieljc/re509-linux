@@ -1,0 +1,6 @@
+# Renomeie para comandos.sh. O app RE509 Linux roda isto (botao AMARELO)
+# e grava tudo que sair em saida.txt, nesta mesma pasta.
+uname -a
+cat /proc/cpuinfo | head -5
+free
+df -h

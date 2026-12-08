@@ -1,0 +1,15 @@
+#!/bin/sh
+# RE509 - modo servidor (SSH + Wi-Fi proprio). Detalhes em /data/servidor/LEIA-ME
+# Decide o modo deste boot e liga o vigia EM SEGUNDO PLANO (nunca segura o boot).
+case "$1" in start|"") ;; *) exit 0 ;; esac
+B=/data/servidor
+# kernel: em erro grave (panic/oops) reinicia sozinho em 10 s, em vez de travar
+echo 10 > /proc/sys/kernel/panic
+echo 1 > /proc/sys/kernel/panic_on_oops
+MODO=servidor
+[ -f $B/MODO_TV ] && MODO=tv
+[ -f /mnt/usb/re509-modo-tv ] && MODO=tv
+[ -x $B/servidor.sh ] || MODO=tv
+echo $MODO > /tmp/modo_re509
+[ -x $B/servidor.sh ] && $B/servidor.sh </dev/null >/dev/null 2>&1 &
+exit 0

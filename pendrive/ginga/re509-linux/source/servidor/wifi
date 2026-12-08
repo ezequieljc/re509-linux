@@ -1,0 +1,46 @@
+#!/bin/sh
+# Gerencia as redes Wi-Fi salvas do RE509 (modo servidor).
+#   wifi                      -> estado atual
+#   wifi lista                -> redes salvas
+#   wifi adicionar REDE SENHA -> salva (ou atualiza) uma rede
+#   wifi remover REDE         -> apaga uma rede salva
+CONF=${CONF:-/data/servidor/wifi.conf}
+CTRL=/var/run/wpa_supplicant
+recarregar() { pidof wpa_supplicant >/dev/null && wpa_cli -i wlan0 -p $CTRL reconfigure >/dev/null 2>&1 && echo "(Wi-Fi recarregado)"; }
+ssids() { sed -n 's/^[[:space:]]*ssid="\(.*\)"$/\1/p' "$CONF"; }
+sem_rede() { # imprime o arquivo sem o bloco da rede $1
+  awk -v alvo="ssid=\"$1\"" '
+    /network=\{/ { dentro=1; bloco=$0 "\n"; achou=0; next }
+    dentro { bloco=bloco $0 "\n"; l=$0; gsub(/^[ \t]+/, "", l); if (l==alvo) achou=1
+             if ($0 ~ /^[ \t]*\}/) { dentro=0; if (!achou) printf "%s", bloco }; next }
+    { print }' "$CONF"
+}
+case "$1" in
+  ""|estado)
+    echo "Modo: $(cat /tmp/modo_re509 2>/dev/null)"
+    echo "Rede: $(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^ssid=//p')  Estado: $(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^wpa_state=//p')"
+    echo "IP:   $(ip -4 addr show wlan0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p')"
+    echo "Sinal: $(iwconfig wlan0 2>/dev/null | grep -o 'Signal level[^ ]*' )"
+    ;;
+  lista)
+    atual=$(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^ssid=//p')
+    ssids | while read -r s; do [ "$s" = "$atual" ] && echo "* $s  (conectado)" || echo "  $s"; done
+    ;;
+  adicionar)
+    [ -n "$2" ] && [ -n "$3" ] || { echo "uso: wifi adicionar REDE SENHA"; exit 1; }
+    n=${#3}; [ "$n" -ge 8 ] && [ "$n" -le 63 ] || { echo "a senha WPA precisa ter de 8 a 63 caracteres"; exit 1; }
+    bloco=$(wpa_passphrase "$2" "$3" | grep -v '^[[:space:]]*#psk=') || { echo "erro no wpa_passphrase"; exit 1; }
+    cp "$CONF" "$CONF.bak"
+    { sem_rede "$2"; echo "$bloco"; } > "$CONF.novo" && mv "$CONF.novo" "$CONF" && sync
+    echo "rede \"$2\" salva."; recarregar
+    ;;
+  remover)
+    [ -n "$2" ] || { echo "uso: wifi remover REDE"; exit 1; }
+    ssids | grep -qxF "$2" || { echo "rede \"$2\" nao esta salva"; exit 1; }
+    [ "$(ssids | wc -l)" -gt 1 ] || { echo "recusado: e a unica rede salva (adicione outra antes)"; exit 1; }
+    cp "$CONF" "$CONF.bak"
+    sem_rede "$2" > "$CONF.novo" && mv "$CONF.novo" "$CONF" && sync
+    echo "rede \"$2\" removida."; recarregar
+    ;;
+  *) sed -n '2,6p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

@@ -1,0 +1,23 @@
+{
+  "appName": "RE509 Linux",
+  "appEntryPoint": "main.ncl",
+  "basedir": "source",
+  "appIcon": "icon.png",
+  "appIds": [
+    {
+      "appId": 65592,
+      "host": "teste.invalid"
+    }
+  ],
+  "appDescription": "SSH, comandos pelo pendrive e instalador do modo servidor.",
+  "developerName": "Quiel",
+  "appVersion": "1.0.0",
+  "resident": false,
+  "appCategory": 4,
+  "appRating": 1,
+  "parentalControl": 0,
+  "appSize": 960,
+  "type": "9",
+  "flag": "1",
+  "appType": "Ginga-NCL"
+}
