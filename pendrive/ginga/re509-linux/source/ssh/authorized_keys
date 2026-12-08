@@ -1,0 +1,3 @@
+# Cole aqui a sua chave PUBLICA (uma linha que comeca com ssh-ed25519 ...).
+# No computador: ssh-keygen -t ed25519 -f ~/.ssh/re509   e depois copie o
+# conteudo de ~/.ssh/re509.pub para ca. Sem isso o SSH nao liga.

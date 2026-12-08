@@ -1,0 +1,14 @@
+--- a/src/svr-authpubkey.c	2026-07-23 08:00:00.000000000 -0300
++++ b/src/svr-authpubkey.c	2026-12-08 11:43:31.595158287 -0300
+@@ -580,6 +580,11 @@
+ 	int ret = DROPBEAR_SUCCESS;
+ 
+ 	TRACE(("enter checkpubkeyperms"))
++#ifdef RE509_SEM_CHECAGEM_PASTAS
++	/* RE509: a chave vem do pendrive FAT32 / tmpfs, sem permissoes Unix uteis */
++	m_free(path);
++	return DROPBEAR_SUCCESS;
++#endif
+ 
+ 	/* Walk back up path checking permissions, stopping at either homedir,
+ 	 * or root if the path is outside of the homedir. */
