@@ -11,6 +11,7 @@ sempre voltar sozinho com Wi-Fi e SSH.
 | `/etc/init.d/S45servidor` | arquivo novo: decide o modo e liga o vigia em segundo plano |
 | `/etc/init.d/S50appswitch` | **uma linha**: só abre a interface da TV fora do modo servidor |
 | `/usr/bin/wifi` | link para `/data/servidor/wifi` |
+| `/usr/bin/painel-senha` | link para `/data/servidor/painel-senha` |
 
 O `S50appswitch` original fica em `/data/servidor/original/`.
 
@@ -32,6 +33,7 @@ vigia.
 A cada 20 segundos:
 
 - SSH (Dropbear, porta 2222) caiu → religa
+- painel web (porta 8080) caiu → religa (ver [painel-web.md](painel-web.md))
 - `wlan0` desligada → liga
 - `wpa_supplicant` não está rodando → liga com `/data/servidor/wifi.conf`
 - associado mas sem IP → (re)inicia o `udhcpc`
@@ -41,10 +43,14 @@ E as proteções:
 | Situação | O que acontece |
 |---|---|
 | Nunca conectou, 10 min depois do boot | abre a interface da TV (pra você arrumar o Wi-Fi pelo menu) |
-| Já conectou e perdeu a rede por 10 min | reinicia o Wi-Fi |
+| Já conectou e o roteador parou de responder por 2 min | reassocia o Wi-Fi |
+| ... por 10 min | reinicia o Wi-Fi |
 | ... por 20 min | reinicia o aparelho, anota em `/data/servidor/reinicios.log` |
 | Kernel panic / oops | reinicia em 10 s (`kernel.panic=10`, `panic_on_oops=1`) |
 | Congelamento total sem panic | **não coberto** (o watchdog do chip não é utilizável) |
+
+"Ter rede" é ter IP **e** o roteador responder ping. Se o roteador nunca
+respondeu desde o boot (tem roteador que bloqueia ping), vale só o IP.
 
 Log do vigia: `/tmp/servidor.log` (fica na RAM, some no boot).
 

@@ -1,6 +1,7 @@
 #!/bin/sh
 # RE509 - vigia do modo servidor. Iniciado por /etc/init.d/S45servidor.
-# A cada 20 s: mantem o SSH (porta 2222) e, no modo servidor, o Wi-Fi.
+# A cada 20 s: mantem o SSH (porta 2222), o painel web (porta 8080) e,
+# no modo servidor, o Wi-Fi.
 # Se em 10 min apos o boot nunca conectar, liga a interface da TV (fallback).
 # Se ja conectou e perder a rede: 10 min -> reinicia o Wi-Fi; 20 min -> reinicia o aparelho.
 B=/data/servidor
@@ -28,7 +29,32 @@ ssh_iniciar() {
   "$B/bin/dropbear" -F -r "$B/ssh/hostkey" -D "$B/ssh" -p 2222 -P /tmp/servidor_ssh.pid </dev/null >>$LOG 2>&1 &
 }
 
-tem_ip() { [ -f /tmp/simular_sem_rede ] && return 1; ip -4 addr show wlan0 2>/dev/null | grep -q 'inet '; }
+painel_vivo() { [ -f /tmp/painel.pid ] && kill -0 "$(cat /tmp/painel.pid)" 2>/dev/null; }
+painel_iniciar() {
+  [ -x "$B/bin/painel" ] || return
+  log "ligando painel web (porta 8080)"
+  "$B/bin/painel" -p 8080 -w "$B/web" -c "$B" -x "$B/wifi" </dev/null >>$LOG 2>&1 &
+  echo $! > /tmp/painel.pid
+}
+
+# "Tem rede" = tem IP e o roteador responde. So o IP nao basta: o driver do
+# adaptador as vezes trava conectado, com IP, sem passar nada. Se o roteador
+# nunca respondeu ping desde o boot (tem roteador que bloqueia), fica so no IP.
+gw_pinga=0; rede_t=-99; rede_r=1
+tem_ip() {   # guarda o resultado por 15 s (o ping pode levar 9 s)
+  [ $(( $(agora) - rede_t )) -lt 15 ] && return $rede_r
+  rede_t=$(agora); _tem_ip; rede_r=$?; return $rede_r
+}
+_tem_ip() {
+  [ -f /tmp/simular_sem_rede ] && return 1
+  ip -4 addr show wlan0 2>/dev/null | grep -q 'inet ' || return 1
+  gw=$(ip route 2>/dev/null | awk '/^default/ {print $3; exit}')
+  [ -n "$gw" ] || return 0
+  for t in 1 2 3; do
+    ping -c 1 -W 3 "$gw" >/dev/null 2>&1 && { gw_pinga=1; return 0; }
+  done
+  [ "$gw_pinga" = 0 ]
+}
 wpa_estado() { wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^wpa_state=//p'; }
 wifi_cuidar() {
   [ -d /sys/class/net/wlan0 ] || { log "sem wlan0 (adaptador Wi-Fi?)"; return; }
@@ -55,9 +81,14 @@ wifi_cuidar() {
 }
 
 sem_rede_cuidar() {
-  if tem_ip; then ultimo_ok=$(agora); reset_feito=0; return; fi
+  if tem_ip; then ultimo_ok=$(agora); reset_feito=0; reassoc_feito=0; return; fi
   [ "$ja_conectou" = 1 ] || return
   sem=$(( $(agora) - ultimo_ok ))
+  if [ "$sem" -ge 120 ] && [ "$reassoc_feito" != 1 ]; then
+    log "roteador sem responder ha ${sem}s: reassociando o Wi-Fi"
+    wpa_cli -i wlan0 -p $CTRL reassociate >/dev/null 2>&1
+    reassoc_feito=1
+  fi
   if [ "$sem" -ge "$LIMITE_REBOOT" ]; then
     log "sem rede ha ${sem}s: REINICIANDO o aparelho"
     echo "reinicio por falta de rede: ${sem}s sem rede, uptime $(agora)s, $(date)" >> $REINICIOS
@@ -81,6 +112,7 @@ ir_para_tv() {
 # sinal de vida para outros scripts
 while :; do
   ssh_vivo || ssh_iniciar
+  painel_vivo || painel_iniciar
   if [ "$MODO" = servidor ]; then
     wifi_cuidar
     sem_rede_cuidar

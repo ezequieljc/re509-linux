@@ -1,5 +1,5 @@
 #!/bin/sh
 # Atalho para entrar no RE509.  RE509_IP=192.168.0.50 re509-ssh   (ou edite abaixo)
-IP=${RE509_IP:-192.168.0.7}
+IP=${RE509_IP:-192.168.0.50}   # troque pelo IP do seu aparelho ou use RE509_IP=...
 CHAVE=${RE509_CHAVE:-$HOME/.ssh/re509}
 exec ssh -i "$CHAVE" -o IdentitiesOnly=yes -o ConnectTimeout=8 -p 2222 root@"$IP" "$@"

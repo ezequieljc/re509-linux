@@ -4,6 +4,8 @@
 #   wifi lista                -> redes salvas
 #   wifi adicionar REDE SENHA -> salva (ou atualiza) uma rede
 #   wifi remover REDE         -> apaga uma rede salva
+#   wifi procurar             -> redes por perto (sinal em dBm, nome)
+#   wifi texto                -> estado em chave=valor (usado pelo painel web)
 CONF=${CONF:-/data/servidor/wifi.conf}
 CTRL=/var/run/wpa_supplicant
 recarregar() { pidof wpa_supplicant >/dev/null && wpa_cli -i wlan0 -p $CTRL reconfigure >/dev/null 2>&1 && echo "(Wi-Fi recarregado)"; }
@@ -21,6 +23,24 @@ case "$1" in
     echo "Rede: $(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^ssid=//p')  Estado: $(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^wpa_state=//p')"
     echo "IP:   $(ip -4 addr show wlan0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p')"
     echo "Sinal: $(iwconfig wlan0 2>/dev/null | grep -o 'Signal level[^ ]*' )"
+    ;;
+  texto)
+    st=$(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null)
+    echo "modo=$(cat /tmp/modo_re509 2>/dev/null)"
+    echo "rede=$(echo "$st" | sed -n 's/^ssid=//p')"
+    echo "estado=$(echo "$st" | sed -n 's/^wpa_state=//p')"
+    echo "ip=$(ip -4 addr show wlan0 2>/dev/null | sed -n 's/.*inet \([0-9.]*\).*/\1/p')"
+    echo "sinal=$(iwconfig wlan0 2>/dev/null | sed -n 's/.*Signal level=\([0-9]*\).*/\1/p')"
+    ;;
+  procurar)
+    pidof wpa_supplicant >/dev/null || { echo "wpa_supplicant nao esta rodando"; exit 1; }
+    wpa_cli -i wlan0 -p $CTRL scan >/dev/null 2>&1; sleep 4
+    wpa_cli -i wlan0 -p $CTRL scan_results 2>/dev/null | tail -n +2 | \
+      awk -F'\t' '$5 != "" { if (!($5 in v) || $3 > v[$5]) v[$5] = $3 } END { for (s in v) print v[s] "\t" s }' | sort -rn
+    # O driver do adaptador (r8188eu) fica lentissimo depois de uma busca
+    # feita com a rede conectada: ~300 bytes/s ate reassociar. Entao
+    # reassocia logo depois (o Wi-Fi pisca uns segundos).
+    ( sleep 2; wpa_cli -i wlan0 -p $CTRL reassociate ) </dev/null >/dev/null 2>&1 &
     ;;
   lista)
     atual=$(wpa_cli -i wlan0 -p $CTRL status 2>/dev/null | sed -n 's/^ssid=//p')

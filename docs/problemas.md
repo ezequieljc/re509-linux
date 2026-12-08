@@ -39,3 +39,17 @@ Não é travamento, é só lento.
 
 Durante o backup (leitura da flash + criptografia do SSH) o processador fica no
 talo e novas conexões SSH podem dar timeout. Espere terminar.
+
+## Procurar redes deixa o Wi-Fi lentíssimo
+
+Com o driver do RTL8188EU (`r8188eu`), um `wpa_cli scan` feito com o
+aparelho já conectado deixa a conexão de pé, com IP e sinal bom, mas
+passando uns 300 bytes por segundo. Um arquivo de 120 KB que vinha em 1
+segundo levou mais de um minuto. Ping de 12 a 350 ms e um quarto dos pacotes
+recebidos descartados no `/proc/net/dev`. Só volta ao normal com
+`wpa_cli reassociate`. Reproduzi duas vezes.
+
+Por isso o `wifi procurar` reassocia sozinho depois da busca, e o vigia agora
+confere se o roteador responde ping, não só se tem IP (ver
+[modo-servidor.md](modo-servidor.md)). Antes disso, um Wi-Fi travado com IP
+só seria percebido quando o aluguel do DHCP vencesse, até uma hora depois.
