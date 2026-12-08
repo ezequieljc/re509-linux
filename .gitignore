@@ -1,0 +1,7 @@
+ferramentas/dropbear/build/
+ferramentas/dropbear/dropbearmulti
+pendrive/ginga/*/saida.txt
+pendrive/ginga/*/comandos.sh
+pendrive/ginga/*/wifi.txt
+pendrive/ginga/*/source/ssh/hostkey*
+backup-re509/

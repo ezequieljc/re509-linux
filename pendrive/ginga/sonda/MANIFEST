@@ -1,0 +1,23 @@
+{
+  "appName": "Sonda",
+  "appEntryPoint": "main.ncl",
+  "basedir": "source",
+  "appIcon": "icon.png",
+  "appIds": [
+    {
+      "appId": 65591,
+      "host": "teste.invalid"
+    }
+  ],
+  "appDescription": "Testa rede, arquivos e recursos do aparelho para novos apps.",
+  "developerName": "Quiel",
+  "appVersion": "0.3.0",
+  "resident": false,
+  "appCategory": 4,
+  "appRating": 1,
+  "parentalControl": 0,
+  "appSize": 24,
+  "type": "9",
+  "flag": "1",
+  "appType": "Ginga-NCL"
+}
