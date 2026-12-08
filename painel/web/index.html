@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE509</title>
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="xterm.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<section id="tela-login" class="login" hidden>
+  <form id="form-login" class="cartao">
+    <h1>RE509</h1>
+    <p class="sub">painel do servidor</p>
+    <input id="senha" type="password" placeholder="senha" autocomplete="current-password" autofocus>
+    <button type="submit">Entrar</button>
+    <p id="msg-login" class="msg"></p>
+  </form>
+</section>
+
+<section id="tela-painel" hidden>
+  <header>
+    <span class="marca">RE509</span>
+    <nav>
+      <button data-aba="terminal" class="ativa">Terminal</button>
+      <button data-aba="wifi">Wi-Fi</button>
+      <button data-aba="sistema">Sistema</button>
+    </nav>
+    <button id="sair" class="discreto">Sair</button>
+  </header>
+
+  <main>
+    <div id="aba-terminal" class="aba">
+      <div id="terminal"></div>
+    </div>
+
+    <div id="aba-wifi" class="aba" hidden>
+      <div class="grade">
+        <div class="cartao">
+          <h2>Conexão</h2>
+          <dl id="wifi-estado"></dl>
+          <div class="sinal"><div id="wifi-barra"></div></div>
+        </div>
+        <div class="cartao">
+          <h2>Redes salvas</h2>
+          <p class="dica">Ele conecta sozinho em qualquer uma delas que estiver por perto.</p>
+          <ul id="wifi-salvas" class="lista"></ul>
+        </div>
+        <div class="cartao">
+          <h2>Redes por perto</h2>
+          <button id="wifi-procurar">Procurar</button>
+          <ul id="wifi-perto" class="lista"></ul>
+        </div>
+        <div class="cartao">
+          <h2>Adicionar rede</h2>
+          <p class="dica">Vai trocar de roteador? Adicione a rede nova aqui <b>antes</b> de desligar a antiga.</p>
+          <form id="form-wifi">
+            <input id="nova-rede" placeholder="nome da rede" autocomplete="off">
+            <input id="nova-senha" type="password" placeholder="senha (8 a 63 caracteres)" autocomplete="new-password">
+            <button type="submit">Salvar rede</button>
+          </form>
+          <p id="msg-wifi" class="msg"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="aba-sistema" class="aba" hidden>
+      <div class="grade">
+        <div class="cartao">
+          <h2>Aparelho</h2>
+          <dl id="sis-info"></dl>
+        </div>
+        <div class="cartao">
+          <h2>Memória e disco</h2>
+          <div id="sis-barras"></div>
+        </div>
+        <div class="cartao largo">
+          <h2>Log do vigia</h2>
+          <pre id="sis-log"></pre>
+        </div>
+        <div class="cartao">
+          <h2>Reinícios por falta de rede</h2>
+          <pre id="sis-reinicios"></pre>
+        </div>
+        <div class="cartao">
+          <h2>Senha do painel</h2>
+          <form id="form-senha">
+            <input id="senha-atual" type="password" placeholder="senha atual" autocomplete="current-password">
+            <input id="senha-nova" type="password" placeholder="senha nova (mín. 6)" autocomplete="new-password">
+            <button type="submit">Trocar senha</button>
+          </form>
+          <p id="msg-senha" class="msg"></p>
+        </div>
+        <div class="cartao">
+          <h2>Reiniciar</h2>
+          <p class="dica">Volta em cerca de um minuto e meio.</p>
+          <button id="reiniciar" class="perigo">Reiniciar o aparelho</button>
+          <p id="msg-reiniciar" class="msg"></p>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

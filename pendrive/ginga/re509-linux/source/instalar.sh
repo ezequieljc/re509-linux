@@ -31,8 +31,15 @@ echo "Wi-Fi: origem=$WIFI_ORIGEM"
 echo "== gravando"
 set -e
 mkdir -p "$D/bin" "$D/ssh" "$D/original" "$RAIZ/usr/bin"
-cp "$ORIGEM/servidor/servidor.sh" "$ORIGEM/servidor/S45servidor" "$ORIGEM/servidor/wifi" "$ORIGEM/servidor/LEIA-ME" "$ORIGEM/desinstalar.sh" "$D/"
-chmod 755 "$D/servidor.sh" "$D/S45servidor" "$D/wifi" "$D/desinstalar.sh"
+cp "$ORIGEM/servidor/servidor.sh" "$ORIGEM/servidor/S45servidor" "$ORIGEM/servidor/wifi" "$ORIGEM/servidor/LEIA-ME" \
+   "$ORIGEM/servidor/info.sh" "$ORIGEM/servidor/painel-senha" "$ORIGEM/desinstalar.sh" "$D/"
+chmod 755 "$D/servidor.sh" "$D/S45servidor" "$D/wifi" "$D/info.sh" "$D/painel-senha" "$D/desinstalar.sh"
+# painel web (opcional: so se o binario estiver no pendrive)
+if [ -s "$ORIGEM/bin/painel" ]; then
+  cp "$ORIGEM/bin/painel" "$D/bin/painel"; chmod 755 "$D/bin/painel"
+  mkdir -p "$D/web"; cp "$ORIGEM/web/"* "$D/web/"
+  ln -sf /data/servidor/painel-senha "$RAIZ/usr/bin/painel-senha"
+fi
 cp "$ORIGEM/bin/dropbearmulti" "$D/bin/dropbearmulti"; chmod 755 "$D/bin/dropbearmulti"
 for n in dropbear dropbearkey scp dbclient; do ln -sf dropbearmulti "$D/bin/$n"; done
 cp "$ORIGEM/ssh/authorized_keys" "$D/ssh/authorized_keys"; chmod 600 "$D/ssh/authorized_keys"
@@ -63,4 +70,5 @@ ln -sf /data/servidor/wifi "$RAIZ/usr/bin/wifi"
 sync
 echo "redes salvas: $(sed -n 's/^[[:space:]]*ssid="\(.*\)"$/\1/p' "$D/wifi.conf" | tr '\n' ' ')"
 echo "digital SSH: $("$D/bin/dropbearkey" -y -f "$D/ssh/hostkey" 2>/dev/null | grep -i fingerprint)"
+[ -s "$D/web.senha" ] || [ ! -s "$D/bin/painel" ] || echo "Painel web: defina a senha com  painel-senha  (pelo SSH) antes de usar."
 echo "INSTALADO. Reinicie o aparelho (tire da tomada) para entrar no modo servidor."

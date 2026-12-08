@@ -5,6 +5,6 @@ RAIZ=${RAIZ:-}
 D=$RAIZ/data/servidor
 [ -f "$D/original/S50appswitch" ] || { echo "ERRO: nao achei o S50appswitch original em $D/original"; exit 1; }
 cp -p "$D/original/S50appswitch" "$RAIZ/etc/init.d/S50appswitch"
-rm -f "$RAIZ/etc/init.d/S45servidor" "$RAIZ/usr/bin/wifi"
+rm -f "$RAIZ/etc/init.d/S45servidor" "$RAIZ/usr/bin/wifi" "$RAIZ/usr/bin/painel-senha"
 sync
 echo "DESINSTALADO. No proximo boot o aparelho volta a ser so conversor de TV."

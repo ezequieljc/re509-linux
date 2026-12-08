@@ -136,14 +136,27 @@ Como funciona por dentro e o que ele faz quando algo dá errado:
 
 ## Uso no dia a dia
 
+### Pelo navegador
+
+O modo servidor vem com um painel web em `http://IP_DO_APARELHO:8080`:
+terminal no navegador, Wi-Fi (ver, procurar, adicionar e remover redes) e
+informações do sistema. Defina a senha uma vez pelo SSH com `painel-senha`.
+
+![Painel web](docs/prints/2-terminal.png)
+
+Mais prints e como funciona: [docs/painel-web.md](docs/painel-web.md).
+
+### Pelo SSH
+
 ```sh
 wifi                         # rede, IP e sinal
 wifi lista                   # redes salvas
+wifi procurar                # redes por perto
 wifi adicionar "Rede" "senha"
 wifi remover "Rede"
 ```
 
-Vai trocar de roteador? Rode `wifi adicionar` com a rede nova **antes** de
+Vai trocar de roteador? Adicione a rede nova (pelo painel ou com `wifi adicionar`) **antes** de
 desligar a velha. Ele guarda as duas e entra na que estiver disponível.
 
 **Reserve o IP do aparelho no roteador** (reserva de DHCP). Sem tela, se o IP
@@ -166,13 +179,15 @@ plugado na hora de ligar, faz ele abrir a interface da TV naquele boot.
 - **Não abra `/dev/watchdog`.** O driver da ALi reinicia o aparelho no
   instante em que ele é aberto. Perdi três reinícios descobrindo isso, está em
   [docs/problemas.md](docs/problemas.md).
-- O Linux dele é de 2017 e roda tudo como root. **Não exponha a porta 2222 pra
-  internet.** Pra acessar de fora, use uma VPN.
+- O Linux dele é de 2017 e roda tudo como root. **Não exponha as portas 2222
+  e 8080 pra internet.** O painel é HTTP sem criptografia. Pra acessar de
+  fora, use uma VPN.
 
 ## Estrutura
 
 ```
-pendrive/ginga/re509-linux/   app pro pendrive (SSH, comandos, instalador)
+pendrive/ginga/re509-linux/   app pro pendrive (SSH, comandos, instalador, painel)
+painel/                       painel web: servidor em C + página (xterm.js)
 pendrive/ginga/sonda/         app de diagnóstico (rede, arquivos, sistema)
 ferramentas/dropbear/         como compilar o SSH (Zig + patch)
 ferramentas/backup/           backup completo da flash pelo SSH
@@ -188,7 +203,9 @@ docs/                         hardware, apps Ginga, modo servidor, problemas
   pra rodar app próprio pelo pendrive, sem portal Ginga.
 - [Dropbear SSH](https://matt.ucc.asn.au/dropbear/dropbear.html), de Matt
   Johnston (licença MIT, em `pendrive/ginga/re509-linux/source/bin/`).
+- [xterm.js](https://xtermjs.org), o terminal do painel (licença MIT, em
+  `painel/web/`).
 
 ## Licença
 
-MIT, veja [LICENSE](LICENSE). O Dropbear tem a licença dele.
+MIT, veja [LICENSE](LICENSE). O Dropbear e o xterm.js têm as licenças deles.

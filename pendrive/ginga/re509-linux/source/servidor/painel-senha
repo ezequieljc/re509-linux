@@ -1,0 +1,4 @@
+#!/bin/sh
+# Define a senha do painel web:  painel-senha   (pergunta a senha)
+printf "Senha nova do painel (min. 6): "; stty -echo 2>/dev/null; read -r s; stty echo 2>/dev/null; echo
+printf '%s\n' "$s" | /data/servidor/bin/painel --definir-senha -c /data/servidor

@@ -1,7 +1,7 @@
 RE509 - MODO SERVIDOR
 =====================
 Boot: /etc/init.d/S45servidor decide o modo e liga /data/servidor/servidor.sh
-(vigia: SSH porta 2222 + Wi-Fi). /etc/init.d/S50appswitch so abre a interface
+(vigia: SSH porta 2222 + painel web porta 8080 + Wi-Fi). /etc/init.d/S50appswitch so abre a interface
 da TV se o modo nao for "servidor". Original em /data/servidor/original/.
 
 Modo TV (interface da TV volta):
@@ -9,10 +9,12 @@ Modo TV (interface da TV volta):
   - ou pendrive com arquivo re509-modo-tv   (so naquele boot)
   - automatico: sem rede 10 min apos o boot  (so naquele boot)
 
-Wi-Fi:   wifi | wifi lista | wifi adicionar REDE SENHA | wifi remover REDE
+Wi-Fi:   wifi | wifi lista | wifi procurar | wifi adicionar REDE SENHA | wifi remover REDE
+Painel:  http://IP:8080   senha: painel-senha
 Log:     /tmp/servidor.log (na RAM)
 Reinicios por falta de rede: /data/servidor/reinicios.log
-Protecoes: kernel.panic=10 (S45servidor); vigia reinicia Wi-Fi aos 10 min e o aparelho aos 20 min sem rede
+Protecoes: kernel.panic=10 (S45servidor); sem resposta do roteador: reassocia aos 2 min,
+           reinicia o Wi-Fi aos 10 min e o aparelho aos 20 min
 NUNCA abrir /dev/watchdog: o driver reinicia o aparelho na hora.
 
 Desfazer tudo:
