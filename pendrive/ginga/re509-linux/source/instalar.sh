@@ -32,8 +32,9 @@ echo "== gravando"
 set -e
 mkdir -p "$D/bin" "$D/ssh" "$D/original" "$RAIZ/usr/bin"
 cp "$ORIGEM/servidor/servidor.sh" "$ORIGEM/servidor/S45servidor" "$ORIGEM/servidor/wifi" "$ORIGEM/servidor/LEIA-ME" \
-   "$ORIGEM/servidor/info.sh" "$ORIGEM/servidor/painel-senha" "$ORIGEM/desinstalar.sh" "$D/"
-chmod 755 "$D/servidor.sh" "$D/S45servidor" "$D/wifi" "$D/info.sh" "$D/painel-senha" "$D/desinstalar.sh"
+   "$ORIGEM/servidor/info.sh" "$ORIGEM/servidor/painel-senha" "$ORIGEM/servidor/debian" "$ORIGEM/desinstalar.sh" "$D/"
+chmod 755 "$D/servidor.sh" "$D/S45servidor" "$D/wifi" "$D/info.sh" "$D/painel-senha" "$D/debian" "$D/desinstalar.sh"
+ln -sf /data/servidor/debian "$RAIZ/usr/bin/debian"
 # painel web (opcional: so se o binario estiver no pendrive)
 if [ -s "$ORIGEM/bin/painel" ]; then
   cp "$ORIGEM/bin/painel" "$D/bin/painel"; chmod 755 "$D/bin/painel"

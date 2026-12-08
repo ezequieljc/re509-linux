@@ -7,8 +7,12 @@ SSH, só lendo. O app `sonda` do pendrive mostra boa parte disso na tela.
 
 - SoC **ALi M3921** (`/proc/cpuinfo` mostra "ALi M36"), núcleo **MIPS 24KEc**,
   ~530 BogoMIPS, little-endian.
-- **Sem FPU** (`FPU V0.0`). Binário compilado com hard-float não roda; use
-  soft-float (`mipsel-linux-musleabi` no Zig).
+- **Ponto flutuante funciona com hard-float.** O `/proc/cpuinfo` diz
+  `FPU V0.0` e eu achava que não tinha FPU, mas um teste com `sqrt` em laço
+  compilado com hard-float rodou certo e 5x mais rápido que com soft-float.
+  É o que permite rodar os binários do Debian ([debian.md](debian.md)). O
+  Dropbear e o painel são soft-float (`mipsel-linux-musleabi`) e não ligam pra
+  isso.
 - O bootloader passa `mem=256M`, mas o Linux só vê **112 MB**: o resto fica
   com vídeo e o coprocessador.
 - De fábrica sobram ~42 MB livres. A interface da TV (`EitvUI` +

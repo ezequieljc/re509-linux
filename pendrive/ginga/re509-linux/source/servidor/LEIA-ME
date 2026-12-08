@@ -11,6 +11,7 @@ Modo TV (interface da TV volta):
 
 Wi-Fi:   wifi | wifi lista | wifi procurar | wifi adicionar REDE SENHA | wifi remover REDE
 Painel:  http://IP:8080   senha: painel-senha
+Debian:  debian  (Debian 12 em /data/debian, se instalado: apt, python3)
 Log:     /tmp/servidor.log (na RAM)
 Reinicios por falta de rede: /data/servidor/reinicios.log
 Protecoes: kernel.panic=10 (S45servidor); sem resposta do roteador: reassocia aos 2 min,

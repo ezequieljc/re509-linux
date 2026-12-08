@@ -1,0 +1,31 @@
+#!/bin/sh
+# Entra no Debian 12 instalado em /data/debian (chroot).
+#   debian                 -> shell bash do Debian
+#   debian python3 x.py    -> roda um comando la dentro
+# Nada do sistema do aparelho muda: o Debian vive so em /data/debian.
+R=/data/debian
+[ -x "$R/bin/bash" ] || { echo "Debian nao instalado em $R"; exit 1; }
+
+montado() { grep -q " $1 " /proc/mounts; }
+montado "$R/proc"    || mount -t proc proc "$R/proc"
+montado "$R/sys"     || mount -t sysfs sysfs "$R/sys"
+montado "$R/dev"     || mount -o bind /dev "$R/dev"
+montado "$R/dev/pts" || mount -o bind /dev/pts "$R/dev/pts"
+mkdir -p "$R/mnt/usb"
+[ -d /mnt/usb ] && ! montado "$R/mnt/usb" && mount -o bind /mnt/usb "$R/mnt/usb" 2>/dev/null
+# DNS de agora (o udhcpc reescreve o do aparelho a cada conexao)
+cat /etc/resolv.conf > "$R/etc/resolv.conf" 2>/dev/null
+
+# Relogio: o aparelho nao tem bateria nem NTP e liga em 1970. O apt e o
+# HTTPS recusam data errada, entao acerta pela hora do servidor do Debian.
+if [ "$(date +%Y)" -lt 2024 ]; then
+  h=$(chroot "$R" /usr/bin/curl -sI -m 10 http://deb.debian.org/ 2>/dev/null | sed -n 's/^[Dd]ate: //p' | tr -d '\r')
+  [ -n "$h" ] && s=$(chroot "$R" /bin/date -d "$h" +%s 2>/dev/null) && date -s "@$s" >/dev/null 2>&1
+fi
+
+AMB="HOME=/root TERM=${TERM:-xterm-256color} LANG=C.UTF-8 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+if [ $# -eq 0 ]; then
+  exec chroot "$R" /usr/bin/env -i $AMB /bin/bash -l
+else
+  exec chroot "$R" /usr/bin/env -i $AMB "$@"
+fi

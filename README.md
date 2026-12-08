@@ -20,7 +20,7 @@ outro. Dá pra desfazer.
 | | |
 |---|---|
 | Modelo | Multilaser RE509 (testado: hardware 1.4.4, firmware 3.4.1) |
-| SoC | ALi M3921, MIPS 24KEc ~530 MHz, little-endian, **sem FPU** |
+| SoC | ALi M3921, MIPS 24KEc ~530 MHz, little-endian |
 | RAM | 112 MB pro Linux (~42 MB livres de fábrica, ~78 MB no modo servidor) |
 | Flash | NAND de 2 GB (UBI) + NOR de 4 MB com o bootloader |
 | Sistema | Linux 3.12.20, BusyBox 1.22.1, middleware Ginga da EITV |
@@ -162,6 +162,19 @@ desligar a velha. Ele guarda as duas e entra na que estiver disponível.
 **Reserve o IP do aparelho no roteador** (reserva de DHCP). Sem tela, se o IP
 mudar você vai ter que caçar ele na rede.
 
+## Debian 12 e Python
+
+O sistema do aparelho não tem Python nem gerenciador de pacotes, mas a CPU é
+`mipsel`, que o Debian 12 ainda suporta. Dá pra colocar um Debian inteiro em
+`/data/debian` (~300 MB) e entrar com `chroot`, sem mexer no sistema dele:
+
+```sh
+debian                   # bash do Debian: apt, python3, pip...
+debian python3 script.py
+```
+
+Como preparar e instalar: [docs/debian.md](docs/debian.md).
+
 ## Voltar ao normal
 
 ```sh
@@ -191,6 +204,7 @@ painel/                       painel web: servidor em C + página (xterm.js)
 pendrive/ginga/sonda/         app de diagnóstico (rede, arquivos, sistema)
 ferramentas/dropbear/         como compilar o SSH (Zig + patch)
 ferramentas/backup/           backup completo da flash pelo SSH
+ferramentas/debian/           gerar e instalar o Debian 12 no /data
 ferramentas/simulador/        simulador NCLua pra testar apps no PC
 ferramentas/re509-ssh         atalho pra entrar no aparelho
 docs/                         hardware, apps Ginga, modo servidor, problemas
